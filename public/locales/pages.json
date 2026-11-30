@@ -1,0 +1,31 @@
+{
+  "pages": {
+    "en": {
+      "Abreise": "Departure",
+      "Alle Reinigungen erledigt.": "All cleanings completed.",
+      "Alles ruhig am Seeblick.": "All quiet at Seeblick.",
+      "Als Nächstes: {0} — {1}.": "Next: {0} — {1}.",
+      "Anfrage bestätigen": "Confirm inquiry",
+      "Anreise": "Arrival",
+      "Anreisen & Abreisen": "Arrivals & departures",
+      "Anreisen in 7 Tagen": "Arrivals in 7 days",
+      "Buchung anlegen": "Create booking",
+      "Buchung erfassen": "Record booking",
+      "Dieser Status wird im Detail der Buchung geändert.": "This status is changed in the booking details.",
+      "Heute reist {0} an.": "{0} arrives today.",
+      "Keine An- oder Abreisen in den nächsten 7 Tagen.": "No arrivals or departures in the next 7 days.",
+      "Nächste Reinigung: {0} am {1}.": "Next cleaning: {0} on {1}.",
+      "Offene Reinigungen": "Open cleanings",
+      "Ohne Anzahlung": "No deposit",
+      "Reinigung abhaken": "Mark cleaning as done",
+      "Reinigung planen": "Schedule cleaning",
+      "Reinigungen erledigt": "Cleanings completed",
+      "Wird im Ablauf umgesetzt": "Handled in the workflow",
+      "als Anfrage offen — zuerst": "open as inquiry — first",
+      "keine Anzahlung": "no deposit",
+      "{0} wartet auf eine Antwort.": "{0} is waiting for a reply.",
+      "✓ Erledigt": "✓ Done"
+    }
+  },
+  "v": 1
+}

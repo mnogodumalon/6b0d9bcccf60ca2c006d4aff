@@ -1,0 +1,48 @@
+{
+  "entities": {
+    "Mitarbeiter": {
+      "placeholders_set": 3,
+      "defaults_keys": [
+        "status"
+      ],
+      "computed_keys": [],
+      "reason": "Reine Stammdaten ohne numerische Felder, daher keine Formeln; Status startet als aktiv."
+    },
+    "Wohnungen": {
+      "placeholders_set": 7,
+      "defaults_keys": [
+        "status"
+      ],
+      "computed_keys": [],
+      "reason": "Stammdaten ohne Datumspaar oder Mengenbezug, daher keine Formel; Status startet als verfügbar und Stockwerk darf negativ sein (Untergeschoss)."
+    },
+    "Gäste": {
+      "placeholders_set": 9,
+      "defaults_keys": [],
+      "computed_keys": [],
+      "reason": "Gäste sind reine Stammdaten ohne numerische Felder, daher keine Formeln und keine sinnvollen Standardwerte."
+    },
+    "Buchungen": {
+      "placeholders_set": 8,
+      "defaults_keys": [
+        "anreise",
+        "abreise",
+        "anzahl_personen",
+        "status"
+      ],
+      "computed_keys": [
+        "_buchung_dauer_tage"
+      ],
+      "reason": "Gesamtpreis ergibt sich aus Nächten mal Grundpreis der Wohnung plus Endreinigung, und die Aufenthaltsdauer wird als virtuelle Zeile berechnet."
+    },
+    "Reinigungen": {
+      "placeholders_set": 5,
+      "defaults_keys": [
+        "datum",
+        "status"
+      ],
+      "computed_keys": [],
+      "reason": "Keine Formel, da das Formular kein Mengen- oder Betragsfeld und kein Datumspaar enthält; Preise aus Wohnung und Buchung werden hier nicht berechnet."
+    }
+  }
+}

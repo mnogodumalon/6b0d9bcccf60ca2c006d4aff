@@ -1,0 +1,413 @@
+{
+  "version": 1,
+  "language": "de",
+  "understanding": {
+    "summary": "Die Anwendung verwaltet die vier Ferienwohnungen am Chiemsee: Wohnungen mit Preisen und Ausstattung, Gäste, Buchungen und Reinigungen an einem Ort. Gäste stellen ohne Konto über ein öffentliches Formular eine Buchungsanfrage. Die Vermieterin nimmt Anfragen an, bestätigt oder storniert sie; Überschneidungen für dieselbe Wohnung werden verhindert. Buchungsnummer und Gesamtpreis (Nächte mal Grundpreis plus Endreinigung) entstehen automatisch. Die Reinigungskraft sieht ihre Reinigungstermine und hakt sie ab.",
+    "outside_users": [
+      {
+        "who": "Gäste",
+        "does": "stellen über ein öffentliches Formular eine Buchungsanfrage"
+      }
+    ],
+    "roles": [
+      "Vermieterin (Büro)",
+      "Reinigungskraft",
+      "Gast"
+    ],
+    "main_tasks": [
+      "Buchungsanfrage annehmen und bestätigen",
+      "Buchung stornieren",
+      "Reinigung nach Abreise einplanen",
+      "Reinigung abhaken",
+      "Wohnungen und Preise pflegen"
+    ],
+    "platform_roles": [
+      {
+        "persona": "Vermieterin (Büro)",
+        "role": "administrator",
+        "apps": [
+          "wohnungen",
+          "gaeste",
+          "buchungen",
+          "reinigungen",
+          "mitarbeiter"
+        ]
+      },
+      {
+        "persona": "Reinigungskraft",
+        "role": "standard",
+        "apps": [
+          "reinigungen",
+          "buchungen",
+          "mitarbeiter",
+          "wohnungen",
+          "gaeste"
+        ]
+      },
+      {
+        "persona": "Reinigungskraft",
+        "role": "minimal",
+        "apps": [
+          "wohnungen",
+          "buchungen",
+          "gaeste"
+        ]
+      }
+    ],
+    "wish_kind": "plain",
+    "wish_signals": []
+  },
+  "flows": [
+    {
+      "slug": "buchung-anlegen",
+      "label": {
+        "de": "Buchung anlegen",
+        "en": "Create booking"
+      },
+      "description": "Die Vermieterin nimmt eine Buchung telefonisch oder per Mail an: Gast wählen oder neu anlegen, Wohnung und Zeitraum wählen, Überschneidungen werden verhindert.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "gaeste",
+          "op": "create",
+          "when": "optional",
+          "fields": {
+            "vorname": "user",
+            "nachname": "user",
+            "email": "user",
+            "telefon": "user",
+            "strasse": "user",
+            "hausnummer": "user",
+            "plz": "user",
+            "ort": "user",
+            "land": "user"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        },
+        {
+          "entity": "buchungen",
+          "op": "create",
+          "when": "always",
+          "fields": {
+            "wohnung": "picked",
+            "gast": "picked",
+            "anreise": "user",
+            "abreise": "user",
+            "anzahl_personen": "user",
+            "status": "fixed:bestaetigt",
+            "anzahlung_erhalten": "user",
+            "notizen": "user"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [
+        "buchungen.abreise",
+        "buchungen.anreise",
+        "buchungen.wohnung"
+      ],
+      "brief": "# Flow `buchung-anlegen` — Buchung anlegen\nDie Vermieterin nimmt eine Buchung telefonisch oder per Mail an: Gast wählen oder neu anlegen, Wohnung und Zeitraum wählen, Überschneidungen werden verhindert.\n\n## Your hook — import it, never rebuild what it owns\n`import { useBuchungAnlegenFlow } from '@/lib/journey/flows/BuchungAnlegen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick: wohnung, gast), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Gast aus der Liste wählen oder neuen Gast anlegen\n2. Verfügbare Wohnung wählen\n3. Anreise, Abreise und Anzahl Personen eintragen\n4. Buchung speichern\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- creates `gaeste` (only when the flow needs it):\n    - `vorname`: the user enters it (bind it through the layer: form.field/…)\n    - `nachname`: the user enters it (bind it through the layer: form.field/…)\n    - `email`: the user enters it (bind it through the layer: form.field/…)\n    - `telefon`: the user enters it (bind it through the layer: form.field/…)\n    - `strasse`: the user enters it (bind it through the layer: form.field/…)\n    - `hausnummer`: the user enters it (bind it through the layer: form.field/…)\n    - `plz`: the user enters it (bind it through the layer: form.field/…)\n    - `ort`: the user enters it (bind it through the layer: form.field/…)\n    - `land`: the user enters it (bind it through the layer: form.field/…)\n- creates `buchungen`:\n    - `wohnung`: from the record the user picks in this flow — **REQUIRED in this flow** (mark it required and validate it before the step advances, whatever the app's base view says): tool `gesamtpreis-bei-anlage` → `gesamtpreis`, tool `gesamtpreis-bei-aenderung` → `gesamtpreis` cannot be built without it\n    - `gast`: from the record the user picks in this flow\n    - `anreise`: the user enters it (bind it through the layer: form.field/…) — **REQUIRED in this flow** (mark it required and validate it before the step advances, whatever the app's base view says): tool `gesamtpreis-bei-anlage` → `gesamtpreis`, tool `gesamtpreis-bei-aenderung` → `gesamtpreis` cannot be built without it\n    - `abreise`: the user enters it (bind it through the layer: form.field/…) — **REQUIRED in this flow** (mark it required and validate it before the step advances, whatever the app's base view says): tool `gesamtpreis-bei-anlage` → `gesamtpreis`, tool `gesamtpreis-bei-aenderung` → `gesamtpreis` cannot be built without it\n    - `anzahl_personen`: the user enters it (bind it through the layer: form.field/…)\n    - `status`: fixed value `bestaetigt` — set it in the plan step's values, never ask\n    - `anzahlung_erhalten`: the user enters it (bind it through the layer: form.field/…)\n    - `notizen`: the user enters it (bind it through the layer: form.field/…)\n\n## Reads\n- `wohnungen` columns name, schlafplaetze, grundpreis_pro_nacht\n- `gaeste` columns vorname, nachname, email\n\n## Checks BEFORE the write (block the submit with the message when they fail)\n- no_overlap (from=`buchungen.anreise`, to=`buchungen.abreise`, resource=`buchungen.wohnung`, status=`buchungen.status`, free=`storniert,ausgecheckt`) — message: „Die Wohnung ist in diesem Zeitraum schon gebucht.“\n\n## Success page\n- the review ends with ONE button per way to finish — spread `variants={flow.actions}` onto <SummaryStep>, never write your own confirm buttons: „Bestätigt anlegen“ sets status=bestaetigt; „Als Anfrage anlegen“ sets status=anfrage\n- shows: `buchungen.buchungsnummer`, `buchungen.gesamtpreis`\n- next flows to offer: `reinigung-einplanen`\n\n## Never write these — another flow or a tool owns them\n- `reinigungen.buchung` (owner: intent `reinigung-einplanen`)\n- `reinigungen.wohnung` (owner: intent `reinigung-einplanen`)\n- `reinigungen.datum` (owner: intent `reinigung-einplanen`)\n- `reinigungen.reinigungskraft` (owner: intent `reinigung-einplanen`)\n- `reinigungen.status` (owner: intent `reinigung-einplanen`)\n- `reinigungen.bemerkungen` (owner: intent `reinigung-abhaken`)\n- `buchungen.buchungsnummer` (owner: tool `buchungsnummer-vergeben`)\n- `buchungen.gesamtpreis` (owner: tool `gesamtpreis-bei-anlage`)\n"
+    },
+    {
+      "slug": "anfrage-bestaetigen",
+      "label": {
+        "de": "Anfrage bestätigen",
+        "en": "Confirm request"
+      },
+      "description": "Eine offene Buchungsanfrage wird geprüft und bestätigt; optional wird die Anzahlung vermerkt.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "buchungen",
+          "op": "update",
+          "when": "always",
+          "fields": {
+            "status": "fixed:bestaetigt",
+            "anzahlung_erhalten": "user"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `anfrage-bestaetigen` — Anfrage bestätigen\nEine offene Buchungsanfrage wird geprüft und bestätigt; optional wird die Anzahlung vermerkt.\n\n## Your hook — import it, never rebuild what it owns\n`import { useAnfrageBestaetigenFlow } from '@/lib/journey/flows/AnfrageBestaetigen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. This flow CHANGES a record of `buchungen`: `{...flow.picks.buchungen.select} {...flow.pick('buchungen')}` picks it, the hook prefills the form with its current values and updates THAT record — never a create step, never a list from useDashboardData. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Offene Anfrage wählen\n2. Zeitraum und Wohnung prüfen\n3. Anzahlung vermerken, falls erhalten\n4. Bestätigen\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- updates `buchungen`:\n    - `status`: fixed value `bestaetigt` — set it in the plan step's values, never ask\n    - `anzahlung_erhalten`: the user enters it (bind it through the layer: form.field/…)\n\n## Reads\n- `buchungen` columns buchungsnummer, wohnung, gast, anreise, abreise, anzahl_personen, gesamtpreis\n\n## Checks BEFORE the write (block the submit with the message when they fail)\n- no_overlap (from=`buchungen.anreise`, to=`buchungen.abreise`, resource=`buchungen.wohnung`, status=`buchungen.status`, free=`storniert,ausgecheckt`) — message: „Die Wohnung ist in diesem Zeitraum schon gebucht.“\n- no_overlap (from=`buchungen.anreise`, to=`buchungen.abreise`, resource=`buchungen.wohnung`, status=`buchungen.status`, free=`storniert,ausgecheckt`) — message: „Die Wohnung ist in diesem Zeitraum schon gebucht.“\n\n## Success page\n- the success page offers the way back — `undo={flow.undo}` on <SuccessStep>: „Bestätigung zurücknehmen“ sets status=anfrage\n- shows: `buchungen.buchungsnummer`, `buchungen.status`\n- next flows to offer: `reinigung-einplanen`\n\n## Never write these — another flow or a tool owns them\n- `gaeste.vorname` (owner: intent `buchung-anlegen`)\n- `gaeste.nachname` (owner: intent `buchung-anlegen`)\n- `gaeste.email` (owner: intent `buchung-anlegen`)\n- `gaeste.telefon` (owner: intent `buchung-anlegen`)\n- `gaeste.strasse` (owner: intent `buchung-anlegen`)\n- `gaeste.hausnummer` (owner: intent `buchung-anlegen`)\n- `gaeste.plz` (owner: intent `buchung-anlegen`)\n- `gaeste.ort` (owner: intent `buchung-anlegen`)\n- `gaeste.land` (owner: intent `buchung-anlegen`)\n- `buchungen.wohnung` (owner: intent `buchung-anlegen`)\n- `buchungen.gast` (owner: intent `buchung-anlegen`)\n- `buchungen.anreise` (owner: intent `buchung-anlegen`)\n- `buchungen.abreise` (owner: intent `buchung-anlegen`)\n- `buchungen.anzahl_personen` (owner: intent `buchung-anlegen`)\n- `buchungen.notizen` (owner: intent `buchung-anlegen`)\n- `reinigungen.buchung` (owner: intent `reinigung-einplanen`)\n- `reinigungen.wohnung` (owner: intent `reinigung-einplanen`)\n- `reinigungen.datum` (owner: intent `reinigung-einplanen`)\n- `reinigungen.reinigungskraft` (owner: intent `reinigung-einplanen`)\n- `reinigungen.status` (owner: intent `reinigung-einplanen`)\n- `reinigungen.bemerkungen` (owner: intent `reinigung-abhaken`)\n- `buchungen.buchungsnummer` (owner: tool `buchungsnummer-vergeben`)\n- `buchungen.gesamtpreis` (owner: tool `gesamtpreis-bei-anlage`)\n"
+    },
+    {
+      "slug": "buchung-stornieren",
+      "label": {
+        "de": "Buchung stornieren",
+        "en": "Cancel booking"
+      },
+      "description": "Eine Buchung wird storniert; der Zeitraum wird wieder frei.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "buchungen",
+          "op": "update",
+          "when": "always",
+          "fields": {
+            "status": "fixed:storniert",
+            "notizen": "user"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `buchung-stornieren` — Buchung stornieren\nEine Buchung wird storniert; der Zeitraum wird wieder frei.\n\n## Your hook — import it, never rebuild what it owns\n`import { useBuchungStornierenFlow } from '@/lib/journey/flows/BuchungStornieren';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. This flow CHANGES a record of `buchungen`: `{...flow.picks.buchungen.select} {...flow.pick('buchungen')}` picks it, the hook prefills the form with its current values and updates THAT record — never a create step, never a list from useDashboardData. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Buchung wählen\n2. Stornierung bestätigen\n3. Grund in den Notizen festhalten\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- updates `buchungen`:\n    - `status`: fixed value `storniert` — set it in the plan step's values, never ask\n    - `notizen`: the user enters it (bind it through the layer: form.field/…)\n\n## Reads\n- `buchungen` columns buchungsnummer, wohnung, gast, anreise, abreise, status\n\n## Success page\n- the success page offers the way back — `undo={flow.undo}` on <SuccessStep>: „Stornierung zurücknehmen“ sets status=bestaetigt\n- shows: `buchungen.buchungsnummer`, `buchungen.status`\n\n## Never write these — another flow or a tool owns them\n- `gaeste.vorname` (owner: intent `buchung-anlegen`)\n- `gaeste.nachname` (owner: intent `buchung-anlegen`)\n- `gaeste.email` (owner: intent `buchung-anlegen`)\n- `gaeste.telefon` (owner: intent `buchung-anlegen`)\n- `gaeste.strasse` (owner: intent `buchung-anlegen`)\n- `gaeste.hausnummer` (owner: intent `buchung-anlegen`)\n- `gaeste.plz` (owner: intent `buchung-anlegen`)\n- `gaeste.ort` (owner: intent `buchung-anlegen`)\n- `gaeste.land` (owner: intent `buchung-anlegen`)\n- `buchungen.wohnung` (owner: intent `buchung-anlegen`)\n- `buchungen.gast` (owner: intent `buchung-anlegen`)\n- `buchungen.anreise` (owner: intent `buchung-anlegen`)\n- `buchungen.abreise` (owner: intent `buchung-anlegen`)\n- `buchungen.anzahl_personen` (owner: intent `buchung-anlegen`)\n- `buchungen.anzahlung_erhalten` (owner: intent `buchung-anlegen`)\n- `reinigungen.buchung` (owner: intent `reinigung-einplanen`)\n- `reinigungen.wohnung` (owner: intent `reinigung-einplanen`)\n- `reinigungen.datum` (owner: intent `reinigung-einplanen`)\n- `reinigungen.reinigungskraft` (owner: intent `reinigung-einplanen`)\n- `reinigungen.status` (owner: intent `reinigung-einplanen`)\n- `reinigungen.bemerkungen` (owner: intent `reinigung-abhaken`)\n- `buchungen.buchungsnummer` (owner: tool `buchungsnummer-vergeben`)\n- `buchungen.gesamtpreis` (owner: tool `gesamtpreis-bei-anlage`)\n"
+    },
+    {
+      "slug": "reinigung-einplanen",
+      "label": {
+        "de": "Reinigung einplanen",
+        "en": "Schedule cleaning"
+      },
+      "description": "Zu einer bestätigten Buchung wird die Reinigung am Abreisetag mit einer Reinigungskraft eingeplant.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "reinigungen",
+          "op": "create",
+          "when": "always",
+          "fields": {
+            "buchung": "picked",
+            "wohnung": "user:from_pick:buchungen.wohnung",
+            "datum": "user:from_pick:buchungen.abreise",
+            "reinigungskraft": "picked",
+            "status": "fixed:offen"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `reinigung-einplanen` — Reinigung einplanen\nZu einer bestätigten Buchung wird die Reinigung am Abreisetag mit einer Reinigungskraft eingeplant.\n\n## Your hook — import it, never rebuild what it owns\n`import { useReinigungEinplanenFlow } from '@/lib/journey/flows/ReinigungEinplanen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick: buchung, reinigungskraft), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Bestätigte Buchung wählen\n2. Reinigungskraft wählen\n3. Datum prüfen (Abreisetag) und speichern\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- creates `reinigungen`:\n    - `buchung`: from the record the user picks in this flow\n    - `wohnung`: prefilled from the picked record's `buchungen.wohnung` by the hook (a path follows each reference), the user may change it — bind it, never set it yourself\n    - `datum`: prefilled from the picked record's `buchungen.abreise` by the hook (a path follows each reference), the user may change it — bind it, never set it yourself\n    - `reinigungskraft`: from the record the user picks in this flow\n    - `status`: fixed value `offen` — set it in the plan step's values, never ask\n\n## Reads\n- `buchungen` columns buchungsnummer, wohnung, abreise\n- `mitarbeiter` columns vorname, nachname\n\n## Success page\n- shows: `reinigungen.datum`, `reinigungen.reinigungskraft`\n\n## Never write these — another flow or a tool owns them\n- `gaeste.vorname` (owner: intent `buchung-anlegen`)\n- `gaeste.nachname` (owner: intent `buchung-anlegen`)\n- `gaeste.email` (owner: intent `buchung-anlegen`)\n- `gaeste.telefon` (owner: intent `buchung-anlegen`)\n- `gaeste.strasse` (owner: intent `buchung-anlegen`)\n- `gaeste.hausnummer` (owner: intent `buchung-anlegen`)\n- `gaeste.plz` (owner: intent `buchung-anlegen`)\n- `gaeste.ort` (owner: intent `buchung-anlegen`)\n- `gaeste.land` (owner: intent `buchung-anlegen`)\n- `buchungen.wohnung` (owner: intent `buchung-anlegen`)\n- `buchungen.gast` (owner: intent `buchung-anlegen`)\n- `buchungen.anreise` (owner: intent `buchung-anlegen`)\n- `buchungen.abreise` (owner: intent `buchung-anlegen`)\n- `buchungen.anzahl_personen` (owner: intent `buchung-anlegen`)\n- `buchungen.status` (owner: intent `buchung-anlegen`)\n- `buchungen.anzahlung_erhalten` (owner: intent `buchung-anlegen`)\n- `buchungen.notizen` (owner: intent `buchung-anlegen`)\n- `reinigungen.bemerkungen` (owner: intent `reinigung-abhaken`)\n- `buchungen.buchungsnummer` (owner: tool `buchungsnummer-vergeben`)\n- `buchungen.gesamtpreis` (owner: tool `gesamtpreis-bei-anlage`)\n"
+    },
+    {
+      "slug": "reinigung-abhaken",
+      "label": {
+        "de": "Reinigung abhaken",
+        "en": "Complete cleaning"
+      },
+      "description": "Die Reinigungskraft hakt eine Reinigung ab und vermerkt Bemerkungen wie Schäden.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "reinigungen",
+          "op": "update",
+          "when": "always",
+          "fields": {
+            "status": "fixed:erledigt",
+            "bemerkungen": "user"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `reinigung-abhaken` — Reinigung abhaken\nDie Reinigungskraft hakt eine Reinigung ab und vermerkt Bemerkungen wie Schäden.\n\n## Your hook — import it, never rebuild what it owns\n`import { useReinigungAbhakenFlow } from '@/lib/journey/flows/ReinigungAbhaken';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. This flow CHANGES a record of `reinigungen`: `{...flow.picks.reinigungen.select} {...flow.pick('reinigungen')}` picks it, the hook prefills the form with its current values and updates THAT record — never a create step, never a list from useDashboardData. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Offene Reinigung wählen\n2. Bemerkungen eintragen\n3. Als erledigt abhaken\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- updates `reinigungen`:\n    - `status`: fixed value `erledigt` — set it in the plan step's values, never ask\n    - `bemerkungen`: the user enters it (bind it through the layer: form.field/…)\n\n## Reads\n- `reinigungen` columns wohnung, buchung, datum, status\n\n## Success page\n- the success page offers the way back — `undo={flow.undo}` on <SuccessStep>: „Abhaken zurücknehmen“ sets status=offen\n- shows: `reinigungen.status`\n\n## Never write these — another flow or a tool owns them\n- `gaeste.vorname` (owner: intent `buchung-anlegen`)\n- `gaeste.nachname` (owner: intent `buchung-anlegen`)\n- `gaeste.email` (owner: intent `buchung-anlegen`)\n- `gaeste.telefon` (owner: intent `buchung-anlegen`)\n- `gaeste.strasse` (owner: intent `buchung-anlegen`)\n- `gaeste.hausnummer` (owner: intent `buchung-anlegen`)\n- `gaeste.plz` (owner: intent `buchung-anlegen`)\n- `gaeste.ort` (owner: intent `buchung-anlegen`)\n- `gaeste.land` (owner: intent `buchung-anlegen`)\n- `buchungen.wohnung` (owner: intent `buchung-anlegen`)\n- `buchungen.gast` (owner: intent `buchung-anlegen`)\n- `buchungen.anreise` (owner: intent `buchung-anlegen`)\n- `buchungen.abreise` (owner: intent `buchung-anlegen`)\n- `buchungen.anzahl_personen` (owner: intent `buchung-anlegen`)\n- `buchungen.status` (owner: intent `buchung-anlegen`)\n- `buchungen.anzahlung_erhalten` (owner: intent `buchung-anlegen`)\n- `buchungen.notizen` (owner: intent `buchung-anlegen`)\n- `reinigungen.buchung` (owner: intent `reinigung-einplanen`)\n- `reinigungen.wohnung` (owner: intent `reinigung-einplanen`)\n- `reinigungen.datum` (owner: intent `reinigung-einplanen`)\n- `reinigungen.reinigungskraft` (owner: intent `reinigung-einplanen`)\n- `buchungen.buchungsnummer` (owner: tool `buchungsnummer-vergeben`)\n- `buchungen.gesamtpreis` (owner: tool `gesamtpreis-bei-anlage`)\n"
+    }
+  ],
+  "public_pages": [
+    {
+      "slug": "buchungsanfrage",
+      "purpose": "Gäste stellen ohne Konto eine Buchungsanfrage: Sie wählen eine verfügbare Wohnung, tragen Zeitraum, Personenzahl und ihre Kontaktdaten ein. Die Seite zeigt die verfügbaren Wohnungen mit Preisen und die bereits belegten Zeiträume je Wohnung (ohne Gästedaten), damit sichtbar ist, was noch frei ist. Die Anfrage entsteht mit dem Status Anfrage.",
+      "designed": false,
+      "publish": true,
+      "lists": [
+        {
+          "entity": "wohnungen",
+          "columns": [
+            "name",
+            "beschreibung",
+            "schlafplaetze",
+            "quadratmeter",
+            "grundpreis_pro_nacht",
+            "endreinigung_preis",
+            "ausstattung",
+            "foto"
+          ],
+          "filter": {
+            "mode": "all",
+            "conditions": [
+              {
+                "field": "status",
+                "op": "eq",
+                "value": "verfuegbar"
+              }
+            ]
+          },
+          "max_records": null
+        },
+        {
+          "entity": "buchungen",
+          "columns": [
+            "wohnung",
+            "anreise",
+            "abreise",
+            "status"
+          ],
+          "filter": {
+            "mode": "all",
+            "conditions": [
+              {
+                "field": "status",
+                "op": "in",
+                "value": [
+                  "anfrage",
+                  "bestaetigt",
+                  "eingecheckt"
+                ]
+              },
+              {
+                "field": "abreise",
+                "op": "gte",
+                "value": {
+                  "rel": "today"
+                }
+              }
+            ]
+          },
+          "max_records": null
+        }
+      ],
+      "creates": [
+        {
+          "entity": "gaeste",
+          "fields": {
+            "vorname": "user",
+            "nachname": "user",
+            "email": "user",
+            "telefon": "user",
+            "strasse": "user",
+            "hausnummer": "user",
+            "plz": "user",
+            "ort": "user",
+            "land": "user"
+          },
+          "fixed": {}
+        },
+        {
+          "entity": "buchungen",
+          "fields": {
+            "wohnung": "picked",
+            "gast": "picked",
+            "anreise": "user",
+            "abreise": "user",
+            "anzahl_personen": "user",
+            "notizen": "user"
+          },
+          "fixed": {
+            "status": "anfrage"
+          }
+        }
+      ],
+      "visitor_fields": [],
+      "page_sets": [],
+      "record_key": {},
+      "editable": {},
+      "edit_own": false,
+      "link_param": null,
+      "door_per_record": null,
+      "vote": null,
+      "entry": null,
+      "brief": "# Public page `buchungsanfrage`\nGäste stellen ohne Konto eine Buchungsanfrage: Sie wählen eine verfügbare Wohnung, tragen Zeitraum, Personenzahl und ihre Kontaktdaten ein. Die Seite zeigt die verfügbaren Wohnungen mit Preisen und die bereits belegten Zeiträume je Wohnung (ohne Gästedaten), damit sichtbar ist, was noch frei ist. Die Anfrage entsteht mit dem Status Anfrage.\n\n## Lists (declare exactly these in the surface)\n- `wohnungen`: columns `name`, `beschreibung`, `schlafplaetze`, `quadratmeter`, `grundpreis_pro_nacht`, `endreinigung_preis`, `ausstattung`, `foto`, filter {\"mode\": \"all\", \"conditions\": [{\"field\": \"status\", \"op\": \"eq\", \"value\": \"verfuegbar\"}]}\n- `buchungen`: columns `wohnung`, `anreise`, `abreise`, `status`, filter {\"mode\": \"all\", \"conditions\": [{\"field\": \"status\", \"op\": \"in\", \"value\": [\"anfrage\", \"bestaetigt\", \"eingecheckt\"]}, {\"field\": \"abreise\", \"op\": \"gte\", \"value\": {\"rel\": \"today\"}}]}\n\n## Creates (declare exactly these in the surface)\n- `gaeste`: visitor fields `vorname`, `nachname`, `email`, `telefon`, `strasse`, `hausnummer`, `plz`, `ort`, `land`\n- `buchungen`: visitor fields `wohnung`, `gast`, `anreise`, `abreise`, `anzahl_personen`, `notizen`; preset_fields {\"status\": \"anfrage\"}\n\n## One row per submission, one winner\n- `buchungen`: ONE row per SUBMISSION — one send creates one record per option, so the row is neither the record (EF-46: nine rows for three people) nor the typed name (EF-43: two people with the same name became one row). The group key is the page's own device field; without one, the same name within a few seconds of `createdAt` is one send. Use the layer: `submissionsOf(buchungen, { names: [] })` from `@/lib/journey` — `s.label` carries a time suffix when another send has the same name, `s.records` are the answers, and every stored record counts once in the sums (the smoke serves two sends: two records one second apart with the same key, one more of the same name two days earlier — it expects two rows).\n- A „most popular“/„best“ mark is exactly ONE option: `topOne(items, [most yes, then most maybe], earliest date)` from `@/lib/journey`, compared by id — never `count === Math.max(...)` (EF-44: a tie marked two dates).\n- Every button a thumb presses (a vote cell, a chip) is at least 44 px high: `min-h-11` (K8).\n\n## Availability — mechanical, write nothing for it\nA picker (`useRecordSearch`) never offers a record another record already takes (a booked slot) — the layer leaves it out. To SHOW booked periods, call `useOccupancy(port, '<entity>')` and hand `blocked` to AvailabilityRangePicker; the integration gives the page exactly that read (dates or the reference, never who booked). Never declare a list of bookings with names or contacts to work availability out yourself.\n\nPublish: never from here — every page starts as a draft; the owner publishes it under Verwaltung → Öffentliche Seiten after the build (the plan wishes it published)\n"
+    }
+  ],
+  "tools": [
+    {
+      "id": "buchungsnummer-vergeben",
+      "purpose": "Vergibt bei jeder neuen Buchung die Buchungsnummer im Muster B-Jahr-laufende Nummer, höchste vergebene Nummer plus 1."
+    },
+    {
+      "id": "gesamtpreis-bei-anlage",
+      "purpose": "Berechnet bei neuer Buchung den Gesamtpreis aus Nächten mal Grundpreis der Wohnung plus Endreinigung."
+    },
+    {
+      "id": "gesamtpreis-bei-aenderung",
+      "purpose": "Berechnet bei jeder Änderung einer Buchung den Gesamtpreis neu, weil Wohnung oder Zeitraum sich ändern können. Der Trigger feuert bei jeder Bearbeitung."
+    },
+    {
+      "id": "anfragen-mail-an-vermieterin",
+      "purpose": "Schickt täglich eine Sammelmail an das Büro mit allen offenen Buchungsanfragen. Eine Mail pro Lauf, schreibt kein Feld."
+    },
+    {
+      "id": "anreise-einchecken",
+      "purpose": "Setzt bestätigte Buchungen am Anreisetag auf Eingecheckt."
+    },
+    {
+      "id": "abreise-auschecken",
+      "purpose": "Setzt eingecheckte Buchungen nach dem Abreisetag auf Ausgecheckt."
+    }
+  ],
+  "covered_by_platform": [
+    {
+      "wish": "Wohnungen, Gäste und Mitarbeiter pflegen",
+      "feature": "record_form"
+    },
+    {
+      "wish": "Alles sehen, suchen und filtern",
+      "feature": "list_page"
+    },
+    {
+      "wish": "Reinigungskraft sieht nur ihre Termine",
+      "feature": "user_roles"
+    }
+  ],
+  "ownership": {
+    "gaeste": {
+      "vorname": "intent:buchung-anlegen",
+      "nachname": "intent:buchung-anlegen",
+      "email": "intent:buchung-anlegen",
+      "telefon": "intent:buchung-anlegen",
+      "strasse": "intent:buchung-anlegen",
+      "hausnummer": "intent:buchung-anlegen",
+      "plz": "intent:buchung-anlegen",
+      "ort": "intent:buchung-anlegen",
+      "land": "intent:buchung-anlegen"
+    },
+    "buchungen": {
+      "wohnung": "intent:buchung-anlegen",
+      "gast": "intent:buchung-anlegen",
+      "anreise": "intent:buchung-anlegen",
+      "abreise": "intent:buchung-anlegen",
+      "anzahl_personen": "intent:buchung-anlegen",
+      "status": "tool:abreise-auschecken",
+      "anzahlung_erhalten": "intent:anfrage-bestaetigen",
+      "notizen": "intent:buchung-stornieren",
+      "buchungsnummer": "tool:buchungsnummer-vergeben",
+      "gesamtpreis": "tool:gesamtpreis-bei-aenderung"
+    },
+    "reinigungen": {
+      "buchung": "intent:reinigung-einplanen",
+      "wohnung": "intent:reinigung-einplanen",
+      "datum": "intent:reinigung-einplanen",
+      "reinigungskraft": "intent:reinigung-einplanen",
+      "status": "intent:reinigung-abhaken",
+      "bemerkungen": "intent:reinigung-abhaken"
+    }
+  },
+  "dashboard": {
+    "focus": [
+      "Offene Buchungsanfragen",
+      "Anreisen und Abreisen der nächsten Tage",
+      "Offene Reinigungen mit Datum",
+      "Buchungen ohne erhaltene Anzahlung"
+    ],
+    "hints": [
+      "Status der Buchung als Filter hervorheben",
+      "Reinigungen nach Datum sortieren"
+    ],
+    "views": [],
+    "writes": [],
+    "wishes": []
+  }
+}
