@@ -19,6 +19,12 @@ const IntentFields = lazy(() => import('@/pages/IntentFields'));
 const IntentsAdmin = lazy(() => import('@/pages/IntentsAdmin'));
 const AppMap = lazy(() => import('@/pages/AppMap'));
 // <custom:imports>
+const IntentBuchungAnlegenPage = lazy(() => import('@/pages/intents/BuchungAnlegenPage'));
+import { DashboardSkeleton } from '@/components/DashboardStates';
+const IntentAnfrageBestaetigenPage = lazy(() => import('@/pages/intents/AnfrageBestaetigenPage'));
+const IntentBuchungStornierenPage = lazy(() => import('@/pages/intents/BuchungStornierenPage'));
+const IntentReinigungEinplanenPage = lazy(() => import('@/pages/intents/ReinigungEinplanenPage'));
+const IntentReinigungAbhakenPage = lazy(() => import('@/pages/intents/ReinigungAbhakenPage'));
 // </custom:imports>
 
 // Lazy: public pages live outside <Layout> and only load on /#/public/:slug —
@@ -108,6 +114,11 @@ export default function App() {
                 <Route path="verwaltung/oeffentliche-seiten" element={<PublicPagesAdmin />} />
                 <Route path="verwaltung/oeffentliche-seiten/:slug/felder" element={<PublicPageFields />} />
                 {/* <custom:routes> */}
+                <Route path="intents/buchung-anlegen" element={<Suspense fallback={<DashboardSkeleton />}><IntentBuchungAnlegenPage /></Suspense>} />
+                <Route path="intents/anfrage-bestaetigen" element={<Suspense fallback={<DashboardSkeleton />}><IntentAnfrageBestaetigenPage /></Suspense>} />
+                <Route path="intents/buchung-stornieren" element={<Suspense fallback={<DashboardSkeleton />}><IntentBuchungStornierenPage /></Suspense>} />
+                <Route path="intents/reinigung-einplanen" element={<Suspense fallback={<DashboardSkeleton />}><IntentReinigungEinplanenPage /></Suspense>} />
+                <Route path="intents/reinigung-abhaken" element={<Suspense fallback={<DashboardSkeleton />}><IntentReinigungAbhakenPage /></Suspense>} />
                 {/* </custom:routes> */}
                 {/* An unknown hash (a bookmark from before a rebuild renamed the
                     flows, a mistyped link) must not be a blank page. */}

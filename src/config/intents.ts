@@ -20,6 +20,7 @@
 import type { ComponentType } from 'react';
 
 // <custom:intent-imports>
+import { IconCalendarPlus, IconCircleCheck, IconCalendarOff, IconBrush, IconChecklist } from '@tabler/icons-react';
 // </custom:intent-imports>
 
 export interface IntentLink {
@@ -42,6 +43,11 @@ export interface IntentLink {
 
 export const INTENTS: IntentLink[] = [
   // <custom:intents>
+  { path: '/intents/buchung-anlegen', label: { de: 'Buchung anlegen', en: 'Create booking' }, icon: IconCalendarPlus, description: 'Buchung anlegen: Gast wählen oder neu anlegen, Wohnung und Zeitraum wählen, Überschneidungen werden verhindert.' },
+  { path: '/intents/anfrage-bestaetigen', label: { de: 'Anfrage bestätigen', en: 'Confirm request' }, icon: IconCircleCheck, description: 'Eine offene Buchungsanfrage wird geprüft und bestätigt; optional wird die Anzahlung vermerkt.' },
+  { path: '/intents/buchung-stornieren', label: { de: 'Buchung stornieren', en: 'Cancel booking' }, icon: IconCalendarOff, description: 'Eine Buchung wird storniert; der Zeitraum wird wieder frei.' },
+  { path: '/intents/reinigung-einplanen', label: { de: 'Reinigung einplanen', en: 'Schedule cleaning' }, icon: IconBrush, description: 'Zu einer bestätigten Buchung wird die Reinigung am Abreisetag mit einer Reinigungskraft eingeplant.' },
+  { path: '/intents/reinigung-abhaken', label: { de: 'Reinigung abhaken', en: 'Complete cleaning' }, icon: IconChecklist, description: 'Die Reinigungskraft hakt eine Reinigung ab und vermerkt Bemerkungen wie Schäden.' },
   // </custom:intents>
 ];
 
@@ -52,7 +58,7 @@ export const INTENTS: IntentLink[] = [
  * purpose — a scaffold update resets it to false (self-healing if Phase 2
  * never ran).
  */
-export const INTENTS_PENDING = true;
+export const INTENTS_PENDING = false;
 
 /**
  * When the Phase-1 bundle was deployed (ISO, set by the service together with
